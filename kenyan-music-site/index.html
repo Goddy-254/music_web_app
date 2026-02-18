@@ -84,12 +84,12 @@
                     <div class="img-box">
                         <img src="images/buruklyn.jpg" alt="Buruklyn Boyz">
                         <video class="artist-video">
-                            <source src="vids/buruklyn.mp4" type="video/mp4">
+                            <source src="vids/Tunji.mp4" type="video/mp4">
                         </video>
                         <div class="img-overlay"><i class="fa-solid fa-play"></i></div>
                     </div>
-                    <h3>Buruklyn Boyz</h3>
-                    <p>Westside</p>
+                    <h3>Tunji</h3>
+                    <p>Rongai</p>
                 </div>
 
                 <div class="artist-item">
@@ -125,8 +125,14 @@
     </footer>
 
     <script>
-        // Video hover control
+        // Video hover control with autoplay policy handling
         const artistItems = document.querySelectorAll('.artist-item');
+        let hasInteracted = false;
+        
+        // Track user interaction
+        document.addEventListener('click', () => {
+            hasInteracted = true;
+        });
         
         artistItems.forEach(item => {
             const video = item.querySelector('.artist-video');
@@ -134,12 +140,34 @@
             if (video) {
                 item.addEventListener('mouseenter', () => {
                     video.currentTime = 0;
-                    video.play().catch(err => console.log('Video play prevented:', err));
+                    
+                    // Try to play with sound
+                    const playPromise = video.play();
+                    
+                    if (playPromise !== undefined) {
+                        playPromise
+                            .catch(error => {
+                                // Autoplay policy blocked - play muted instead
+                                video.muted = true;
+                                video.play().catch(err => console.log('Video play blocked:', err));
+                            });
+                    }
                 });
                 
                 item.addEventListener('mouseleave', () => {
                     video.pause();
                     video.currentTime = 0;
+                });
+                
+                // Unmute on user click
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (video.paused) {
+                        video.muted = false;
+                        video.play();
+                    } else {
+                        video.muted = !video.muted;
+                    }
                 });
             }
         });
